@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy New Year 2026 - E-Club</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #0f172a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --text: #1f2937;
+      --text-muted: #64748b;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      /* Fixed height */
+      overflow: hidden;
+      /* No scroll */
+      position: relative;
+    }
+
+    /* Background Logo Watermark (Crossly) */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -10%;
+      left: -10%;
+      width: 120%;
+      height: 120%;
+      background-image: url('logo.png');
+      background-repeat: repeat;
+      background-size: 600px;
+      /* Increased from 300px */
+      opacity: 0.05;
+      transform: rotate(-15deg);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 95%;
+      max-width: 500px;
+      max-height: 95vh;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      margin: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: none;
+      /* Hidden until verified */
+      flex-direction: column;
+      transform: scale(0.9);
+      opacity: 0;
+      transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .card.revealed {
+      display: flex;
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      padding: 30px 20px;
+      /* Reduced vertical padding */
+      text-align: center;
+      color: white;
+      position: relative;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 26px;
+      /* Slightly smaller */
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .content {
+      padding: 25px 32px;
+      /* Reduced vertical padding */
+      color: var(--text);
+      font-size: 16px;
+      /* Slightly smaller */
+      line-height: 1.6;
+      position: relative;
+      overflow-y: auto;
+      /* Fallback for very small screens */
+    }
+
+    /* Description box with logo background */
+    .club-desc {
+      position: relative;
+      margin-top: 15px;
+      /* Reduced margin */
+      padding: 20px 25px;
+      /* Reduced padding */
+      background-color: #ffffff;
+      /* Removing transparency as requested */
+      background-image: linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92)), url('logo.png');
+      background-size: 300px;
+      /* Balanced size */
+      background-position: center;
+      background-repeat: no-repeat;
+      border-radius: 15px;
+      box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .mini-logo {
+      width: 80px;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    .greeting {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 22px;
+      margin-bottom: 12px;
+      display: block;
+      opacity: 0;
+      /* Hidden by default */
+      transform: translateY(-10px);
+      transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .greeting.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Loading Overlay Styles */
+    #loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      color: white;
+      transition: opacity 0.8s ease-out, visibility 0.8s;
+    }
+
+    #loading-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-text {
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+    }
+
+    /* Initial Entry Form Styles */
+    #entry-form {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 900;
+      padding: 20px;
+      transition: opacity 0.5s ease-out;
+    }
+
+    #entry-form.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .entry-box {
+      background: white;
+      padding: 40px;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .entry-box img {
+      width: 100px;
+      margin-bottom: 20px;
+    }
+
+    .entry-box h2 {
+      margin: 0 0 10px 0;
+      color: var(--bg);
+      font-size: 24px;
+    }
+
+    .entry-box p {
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      font-size: 15px;
+    }
+
+    .phone-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .phone-input {
+      padding: 15px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 0.1em;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .phone-input:focus {
+      border-color: var(--primary);
+    }
+
+    .check-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .check-btn:active {
+      transform: scale(0.98);
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      display: block;
+    }
+
+    .reset-link {
+      color: var(--primary);
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: underline;
+      display: none;
+      margin-top: 5px;
+    }
+
+    .footer {
+      background: rgba(241, 245, 249, 0.5);
+      padding: 20px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(226, 232, 240, 0.5);
+    }
+
+    strong {
+      color: var(--primary);
+    }
+
+    .signature {
+      margin-top: 32px;
+      border-left: 4px solid var(--primary);
+      padding-left: 20px;
+      font-style: italic;
+    }
+
+    @media (max-width: 480px) {
+      .header {
+        padding: 40px 15px;
+      }
+
+      .header h1 {
+        font-size: 24px;
+      }
+
+      .content {
+        padding: 30px;
+      }
+
+      .club-desc {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Loading / Verification Overlay -->
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    <div class="loading-text" id="status-text">INITIALIZING...</div>
+  </div>
+
+  <!-- Initial Entry Screen -->
+  <div id="entry-form">
+    <div class="entry-box">
+      <img src="logo.png" alt="E-Club">
+      <h2>E-CLUB FAM!LY</h2>
+      <p>Please enter your mobile number to unlock your New Year card.</p>
+      <div class="phone-input-group">
+        <input type="tel" id="user-phone" class="phone-input" placeholder="1234567890">
+        <button onclick="checkManualPhone()" class="check-btn">Reveal New Year Magic</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="main-card">
+    <div class="header">
+      <h1>🎊 Happy New Year 2026 🎊</h1>
+    </div>
+
+    <div class="content">
+      <span class="greeting" id="greeting-text">Dear E-Club Member,</span>
+
+      <span id="reset-personalization" class="reset-link" onclick="resetPersonalization()">Not you? Logout</span>
+
+      <audio id="celebration-tune" preload="auto">
+        <source src="https://www.soundjay.com/misc/sounds/magic-chime-01.mp3" type="audio/mpeg">
+      </audio>
+
+      <div class="club-desc">
+        <p>
+          As we step into <strong>2026</strong>, we extend our warmest wishes to you and the entire E-Club family.
+          May this year be a canvas for your boldest ideas and a platform for remarkable innovation.
+        </p>
+      </div>
+
+      <p>
+        Let's continue to build, learn, and grow together. Your passion is what drives our club toward excellence.
+      </p>
+
+      <div class="signature">
+        Warm regards,<br>
+        <strong>E-Club Team</strong>
+      </div>
+    </div>
+
+    <div class="footer">
+      © 2026 E-Club | Together We Innovate 🚀
+    </div>
+  </div>
+
+  <script>
+    // Phone Number to Name Mapping
+    const USER_MAP = {
+      "8296215055": "Varsha M",
+      "9494142820": "Sucharan",
+      "630947428": "Giduturi Hemaja",
+      "8509761894": "Shrabani Patra",
+      "7411518972": "Lokesh V N",
+      "7386641543": "Vaibhavi",
+      "8210480345": "Pragya",
+      "8688269534": "Devathi Lakshmi Narasimha Swami",
+      "9652677338": "Pavan Kalyan",
+      "8374563377": "G Maniprasad",
+      "6309474248": "Giduturi Hemaja",
+      "8328570538": "Manisha",
+      "7382465547": "Soniya Mantada",
+      "9380791600": "Mohith RS",
+      "9482636673": "Abburu Sohitha",
+      "7204277580": "Deepa S D",
+      "9036699928": "Pragna G M",
+      "8431587585": "Geetha Lasya N",
+      "9740676771": "Rohith Y B",
+      "8197732587": "Ajith V Bagali",
+      "9885561878": "V.Rushitha Reddy",
+      "9110882045": "Chandana KA",
+      "7093873747": "RAVI MOULIKA",
+      "8309702213": "Sagili Lithil",
+      "9704944656": "Karunya",
+      "9100775518": "Y Sanjay Reddy",
+      "9182960180": "N Nirvisha",
+      "7892087986": "Siddesh G",
+      "6304722702": "Rajatha",
+      "9063130063": "S.kalyan",
+      "9380657779": "Pagadalasrilakshmi",
+      "8885919547": "G. Jyothi Swaroop",
+      "7207998662": "BHAVYESH MATAM",
+      "9980507897": "Vinay Kumar S",
+      "7702731519": "Charith Ravi Krishna Desaboina",
+      "7892276116": "Bharathkumar",
+      "8095400375": "J Sanika",
+      "7075553547": "K.bhavya Sree",
+      "9347043116": "S Bindhya",
+      "9432567847": "Amarnath Bera",
+      "7676096702": "Shiva Shankara Vara Prasad",
+      "9900442976": "Ala Tejeswar Reddy",
+      "7671968935": "T. Karthik",
+      "7795106459": "Aniketh.R",
+      "7975377337": "DS Pragna",
+      "9900662976": "Ala Tejeswar Reddy",
+      "7795756189": "Nandish Basavaraj Pujari",
+      "8088441855": "Almaas Begum",
+      "7338604703": "Nithya Shree G",
+      "7416677049": "Mani Sharath",
+      "7993558116": "Nandavaram Anasuya Devi",
+      "7093819125": "Jhansi Venkata Sai M",
+      "9515197089": "Sri rekha",
+      "8448752704": "Dhruv Jain",
+      "9347870350": "Althaf Syed",
+      "8978401591": "Sai Abhiram Kandimalla",
+      "9337565620": "Abhijeet Mohapatra",
+      "8867294998": "Spoorthi RV",
+      "7760794224": "Ankita Singh",
+      "7483638339": "Mrinal A",
+      "7338434960": "Ojaswi Chandan",
+      "9392752657": "ARAMATI YAMINI",
+      "8885774632": "Gajjela Viswajith Reddy",
+      "9632288609": "Goondla Balaji",
+      "9848383993": "Gadde Dhigveerraju",
+      "9019807206": "Supreeth",
+      "8867916323": "Namith P",
+      "7416798451": "Esikela Lahari",
+      "9701732091": "P N UDAY KIRAN",
+      "8722744824": "Chethan S",
+      "9989078790": "K Poojitha Reddy",
+      "8310895331": "Shreenidhi",
+      "9849438868": "D.Vyshnavai Rai",
+      "9380670939": "Sneha K Hegade",
+      "8050792098": "Vijay IK",
+      "9686482618": "Prajwal",
+      "9901626462": "Pradeep Nalatawad",
+      "7483164432": "Mounesh Gowda L",
+      "9538874392": "Mounika. B",
+      "9014049219": "Kesireddy Srijareddy",
+      "8309629591": "Chinna Chandrugari Sai Keerthika",
+      "6362980019": "Gnaneswari K",
+      "7019589536": "P.S PARNIKA REDDY",
+      "9398656932": "C.Vaishnavi Reddy",
+      "9182971891": "M.Harshitha",
+      "8073753328": "Ajith Poolbhavi",
+      "6361390450": "Niveditha Patil",
+      "8310903897": "Jayashree",
+      "7899240795": "Tanushree Challa",
+      "6300894624": "Saket",
+      "8792153536": "N. Surendra Varma",
+      "6303478908": "Sivaram",
+      "9392665156": "R.S.S Mokshgna",
+      "8861436544": "Nagaraj DR",
+      "9154766795": "Nithyashree",
+      "7676939096": "Rechitha",
+      "9391358565": "Akshara",
+      "7396413329": "Deekshitha",
+      "8639432127": "Thanusha",
+      "7995559599": "Rohit",
+      "6304235478": "Harshithaa",
+      "7259373802": "Melvin",
+      "9533306866": "Kalyan",
+      "8121488115": "Jagadish",
+      "9618441867": "Harshith",
+      "6300917056": "Vardhan",
+      "6360615528": "Chakravarthi",
+      "7483415476": "Supritha",
+      "9380311911": "Prajwal"
+    };
+
+    function personalize() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const phone = urlParams.get('phone');
+      const nameParam = urlParams.get('name');
+      const entryForm = document.getElementById('entry-form');
+      const overlay = document.getElementById('loading-overlay');
+
+      if (phone) {
+        startVerification(USER_MAP[phone] || "E-club Member");
+      } else if (nameParam) {
+        startVerification(nameParam);
+      } else {
+        overlay.classList.add('hidden'); // Hide initializing
+        entryForm.classList.remove('hidden'); // Show entry form
+      }
+    }
+
+    function startVerification(name) {
+      const overlay = document.getElementById('loading-overlay');
+      const entryForm = document.getElementById('entry-form');
+      const statusText = document.getElementById('status-text');
+      const card = document.getElementById('main-card');
+
+      entryForm.classList.add('hidden');
+      overlay.classList.remove('hidden');
+      statusText.textContent = "VERIFYING MEMBER...";
+
+      setTimeout(() => {
+        statusText.textContent = "LOADING EXPERIENCE...";
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+
+          // Reveal Card and Greeting
+          card.classList.add('revealed');
+          updateGreeting(name);
+
+          document.getElementById('reset-personalization').style.display = 'block';
+        }, 1200);
+      }, 1500);
+    }
+
+    function checkManualPhone() {
+      const phoneInput = document.getElementById('user-phone');
+      const phone = phoneInput.value.trim();
+
+      if (phone) {
+        startVerification(USER_MAP[phone] || "E-club Member");
+      } else {
+        alert("Please enter a phone number to continue.");
+      }
+    }
+
+    function updateGreeting(name) {
+      const greetingElement = document.getElementById('greeting-text');
+      const tune = document.getElementById('celebration-tune');
+      const formattedName = name.trim().charAt(0).toUpperCase() + name.trim().slice(1);
+
+      greetingElement.textContent = `Dear ${formattedName},`;
+      document.title = `Happy New Year 2026, ${formattedName}!`;
+
+      // Reveal greeting
+      greetingElement.classList.add('visible');
+
+      // Play Tune
+      if (tune) {
+        tune.currentTime = 0;
+        tune.play().catch(e => console.log("Audio play blocked by browser. Interaction required."));
+      }
+    }
+
+    function resetPersonalization() {
+      const greetingElement = document.getElementById('greeting-text');
+      const entryForm = document.getElementById('entry-form');
+      const card = document.getElementById('main-card');
+      const resetLink = document.getElementById('reset-personalization');
+
+      greetingElement.textContent = `Dear E-Club Member,`;
+      greetingElement.classList.remove('visible');
+      document.title = `Happy New Year 2026 - E-Club`;
+
+      // Hide card and show form
+      card.classList.remove('revealed');
+      setTimeout(() => {
+        entryForm.classList.remove('hidden');
+      }, 500);
+
+      resetLink.style.display = 'none';
+      document.getElementById('user-phone').value = '';
+
+      // Clear URL params without reloading
+      const url = new URL(window.location);
+      url.searchParams.delete('phone');
+      url.searchParams.delete('name');
+      window.history.pushState({}, '', url);
+    }
+
+    window.onload = personalize;
+  </script>
+
+</body>
+
+</html>
